@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Amount_Allocated_Must_Be_Positive</fullName>
+    <active>true</active>
+    <description>An allocation must move a positive amount.</description>
+    <errorConditionFormula>Amount_Allocated__c &lt;= 0</errorConditionFormula>
+    <errorDisplayField>Amount_Allocated__c</errorDisplayField>
+    <errorMessage>Amount Allocated must be greater than 0.</errorMessage>
+</ValidationRule>

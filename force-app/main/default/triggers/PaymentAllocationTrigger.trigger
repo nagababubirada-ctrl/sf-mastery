@@ -1,0 +1,13 @@
+/**
+ * One trigger per object. All logic lives in PaymentAllocationTriggerHandler.
+ */
+trigger PaymentAllocationTrigger on Payment_Allocation__c (
+    before insert,
+    before update,
+    after insert,
+    after update,
+    after delete,
+    after undelete
+) {
+    PaymentAllocationTriggerHandler.run();
+}

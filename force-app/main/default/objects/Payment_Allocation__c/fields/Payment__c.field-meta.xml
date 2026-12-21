@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Payment__c</fullName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <description>The payment being split. A payment with allocations can't be deleted.</description>
+    <label>Payment</label>
+    <referenceTo>Payment__c</referenceTo>
+    <relationshipLabel>Payment Allocations</relationshipLabel>
+    <relationshipName>Payment_Allocations</relationshipName>
+    <required>true</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>
