@@ -24,6 +24,16 @@ Design decisions:
 
 Still to add: a nightly reconciliation job that recalculates every invoice and reports differences.
 
+## Challenges
+
+Hands-on challenges live in `checks/`. Each one has a requirements file (`challenge-N.md`) and a checker script (`challenge-N.apex`). Build the solution in your org, retrieve it into Git, push, then run the checker:
+
+```
+sf apex run --file checks/challenge-1.apex --target-org sfm-dev
+```
+
+The checker prints PASS or FAIL per requirement and rolls back its test records.
+
 ## Deploy to a Developer Edition org
 
 1. Create a free Developer Edition org at developer.salesforce.com (Browse Trials).
