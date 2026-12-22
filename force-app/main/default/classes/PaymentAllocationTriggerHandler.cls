@@ -89,22 +89,22 @@ public without sharing class PaymentAllocationTriggerHandler {
 
     private static Set<Id> collectPaymentIds() {
         set<Id> paymentIds = new Set<Id>();
-        for (Payment_Allocation__c eachPA : (List<Payment_Allocation__c>) Trigger.new) {
-
-          if(Trigger.isInsert || Trigger.isUndelete) {
-            paymentIds.add(eachPA.Payment__c);
-
-           } else if(Trigger.isUpdate) {
-              Map<Id, Payment_Allocation__c> oldMap = (Map<Id, Payment_Allocation__c>)Trigger.OldMap;
-              if(eachPA.Amount_Allocated__c != oldMap.get(eachPA.Id).Amount_Allocated__c || eachPA.Payment__c != oldMap.get(eachPA.Id).Payment__c) {
+        
+        if(Trigger.isInsert || Trigger.isUpdate || Trigger.isUndelete) {
+            for (Payment_Allocation__c eachPA : (List<Payment_Allocation__c>) Trigger.new) {
+                if(Trigger.isUpdate) {
+                    Map<Id, Payment_Allocation__c> oldMap = (Map<Id, Payment_Allocation__c>)Trigger.OldMap;
+                    if(eachPA.Amount_Allocated__c != oldMap.get(eachPA.Id).Amount_Allocated__c || eachPA.Payment__c != oldMap.get(eachPA.Id).Payment__c) {
+                        paymentIds.add(eachPA.Payment__c);
+                    }
+                } else {
+					paymentIds.add(eachPA.Payment__c);                    
+                }
+            }
+        } else {
+            for (Payment_Allocation__c eachPA : (List<Payment_Allocation__c>) Trigger.old) {
                 paymentIds.add(eachPA.Payment__c);
-              }
-           } 
-
-        }
-
-        for (Payment_Allocation__c eachPA : (List<Payment_Allocation__c>) Trigger.old) {
-           paymentIds.add(eachPA.Payment__c);
+            }
         }
         
         return paymentIds;
@@ -113,7 +113,7 @@ public without sharing class PaymentAllocationTriggerHandler {
     private static void reCalculateAllocatedAmount(Set<Id> paymentIds) {
         if(paymentIds == null || paymentIds.isEmpty()) return;
       
-        List<AggregateResult> allocationAggregate = [SELECT  Sum(Amount_Allocated__c) sumVal, Payment__c paymentIdVal from Payment_Allocation__c WHERE Payment__c IN :paymentIds WITH SYSTEM_MODE group by Payment__c  ALL ROWS ];
+        List<AggregateResult> allocationAggregate = [SELECT  Sum(Amount_Allocated__c) sumVal, Payment__c paymentIdVal from Payment_Allocation__c WHERE Payment__c IN :paymentIds WITH SYSTEM_MODE group by Payment__c];
         List<Payment__c> paymentRecordsToUpdate = new List<Payment__c>();
       
         for(AggregateResult ear :allocationAggregate) {
