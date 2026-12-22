@@ -77,11 +77,11 @@ try {
 
     Payment__c payment2 = new Payment__c(Amount__c = 200, Payment_Date__c = Date.today());
     insert payment2;
-    List<Payment_Allocation__c> bulk = new List<Payment_Allocation__c>();
+    List<Payment_Allocation__c> bulkRows = new List<Payment_Allocation__c>();
     for (Integer i = 0; i < 200; i++) {
-        bulk.add(new Payment_Allocation__c(Payment__c = payment2.Id, Invoice__c = invoiceB.Id, Amount_Allocated__c = 1));
+        bulkRows.add(new Payment_Allocation__c(Payment__c = payment2.Id, Invoice__c = invoiceB.Id, Amount_Allocated__c = 1));
     }
-    insert bulk;
+    insert bulkRows;
     lines.add(check('10. Bulk insert of 200 allocations of 1', 0, readUnallocated(payment2.Id)));
 } catch (Exception e) {
     lines.add('FAIL  The checks stopped early: ' + e.getTypeName() + ': ' + e.getMessage());
