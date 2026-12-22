@@ -56,25 +56,7 @@ public without sharing class PaymentAllocationTriggerHandler {
         return invoiceIds;
     }
 
-    private static Set<Id> collectPaymentIds() {
-        set<Id> paymentIds = new Set<Id>();
-        for (Payment_Allocation__c eachPA : (List<Payment_Allocation__c>) Trigger.new) {
-
-          if(Trigger.isInsert || Trigger.isUndelete || Trigger.isDelete) {
-            paymentIds.add(eachPA.Payment__c);
-
-           } else if(Trigger.isUpdate) {
-              Map<Id, Payment_Allocation__c> oldMap = (Map<Id, Payment_Allocation__c>)Trigger.OldMap;
-              if(eachPA.Amount_Allocated__c != oldMap.get(eachPA.Id).Amount_Allocated__c) {
-                paymentIds.add(eachPA.Payment__c);
-              }
-           } 
-
-        }
-        
-        return paymentIds;
-    }
-
+ 
     /**
      * Sets Total Paid on each invoice to the full SUM of its allocations.
      */
@@ -105,10 +87,33 @@ public without sharing class PaymentAllocationTriggerHandler {
         update as system invoicesToUpdate;
     }
 
+    private static Set<Id> collectPaymentIds() {
+        set<Id> paymentIds = new Set<Id>();
+        for (Payment_Allocation__c eachPA : (List<Payment_Allocation__c>) Trigger.new) {
+
+          if(Trigger.isInsert || Trigger.isUndelete) {
+            paymentIds.add(eachPA.Payment__c);
+
+           } else if(Trigger.isUpdate) {
+              Map<Id, Payment_Allocation__c> oldMap = (Map<Id, Payment_Allocation__c>)Trigger.OldMap;
+              if(eachPA.Amount_Allocated__c != oldMap.get(eachPA.Id).Amount_Allocated__c || eachPA.Payment__c != oldMap.get(eachPA.Id).Payment__c) {
+                paymentIds.add(eachPA.Payment__c);
+              }
+           } 
+
+        }
+
+        for (Payment_Allocation__c eachPA : (List<Payment_Allocation__c>) Trigger.old) {
+           paymentIds.add(eachPA.Payment__c);
+        }
+        
+        return paymentIds;
+    }
+
     private static void reCalculateAllocatedAmount(Set<Id> paymentIds) {
         if(paymentIds == null || paymentIds.isEmpty()) return;
       
-        List<AggregateResult> allocationAggregate = [SELECT  Sum(Amount_Allocated__c) sumVal, Payment__c paymentIdVal from Payment_Allocation__c  WHERE Id IN :paymentIds group by Payment__c];
+        List<AggregateResult> allocationAggregate = [SELECT  Sum(Amount_Allocated__c) sumVal, Payment__c paymentIdVal from Payment_Allocation__c WHERE Payment__c IN :paymentIds WITH SYSTEM_MODE group by Payment__c  ALL ROWS ];
         List<Payment__c> paymentRecordsToUpdate = new List<Payment__c>();
       
         for(AggregateResult ear :allocationAggregate) {
@@ -116,7 +121,7 @@ public without sharing class PaymentAllocationTriggerHandler {
             Decimal allocatedSum = (decimal) ear.get('sumVal');
             
             paymentRec.Allocated_Amount__c = (allocatedSum != null)? allocatedSum : 0;
-            paymentRec.Id = (String)ear.get('paymentIdVal');
+            paymentRec.Id = (Id)ear.get('paymentIdVal');
             paymentRecordsToUpdate.add(paymentRec);
         }
 
