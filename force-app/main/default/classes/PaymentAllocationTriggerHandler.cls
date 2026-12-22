@@ -24,6 +24,7 @@ public without sharing class PaymentAllocationTriggerHandler {
                 preventOverAllocation((List<Payment_Allocation__c>) Trigger.new);
             }
             recalculateTotalPaid(collectInvoiceIds());
+            reCalculateAllocatedAmount(collectPaymentIds());
         }
     }
 
@@ -55,6 +56,25 @@ public without sharing class PaymentAllocationTriggerHandler {
         return invoiceIds;
     }
 
+    private static Set<Id> collectPaymentIds() {
+        set<Id> paymentIds = new Set<Id>();
+        for (Payment_Allocation__c eachPA : (List<Payment_Allocation__c>) Trigger.new) {
+
+          if(Trigger.isInsert || Trigger.isUndelete || Trigger.isDelete) {
+            paymentIds.add(eachPA.Payment__c);
+
+           } else if(Trigger.isUpdate) {
+              Map<Id, Payment_Allocation__c> oldMap = (Map<Id, Payment_Allocation__c>)Trigger.OldMap;
+              if(eachPA.Amount_Allocated__c != oldMap.get(eachPA.Id).Amount_Allocated__c) {
+                paymentIds.add(eachPA.Payment__c);
+              }
+           } 
+
+        }
+        
+        return paymentIds;
+    }
+
     /**
      * Sets Total Paid on each invoice to the full SUM of its allocations.
      */
@@ -83,6 +103,26 @@ public without sharing class PaymentAllocationTriggerHandler {
             invoicesToUpdate.add(new Invoice__c(Id = invoiceId, Total_Paid__c = totals.get(invoiceId)));
         }
         update as system invoicesToUpdate;
+    }
+
+    private static void reCalculateAllocatedAmount(Set<Id> paymentIds) {
+        if(paymentIds == null || paymentIds.isEmpty()) return;
+      
+        List<AggregateResult> allocationAggregate = [SELECT  Sum(Amount_Allocated__c) sumVal, Payment__c paymentIdVal from Payment_Allocation__c  WHERE Id IN :paymentIds group by Payment__c];
+        List<Payment__c> paymentRecordsToUpdate = new List<Payment__c>();
+      
+        for(AggregateResult ear :allocationAggregate) {
+            Payment__c paymentRec = new Payment__c();
+            Decimal allocatedSum = (decimal) ear.get('sumVal');
+            
+            paymentRec.Allocated_Amount__c = (allocatedSum != null)? allocatedSum : 0;
+            paymentRec.Id = (String)ear.get('paymentIdVal');
+            paymentRecordsToUpdate.add(paymentRec);
+        }
+
+        if(!paymentRecordsToUpdate.isEmpty()) {
+           update as system paymentRecordsToUpdate;
+        }
     }
 
     /**
@@ -145,7 +185,9 @@ public without sharing class PaymentAllocationTriggerHandler {
                     'Allocations for this payment (' + total.setScale(2) +
                     ') would be more than the payment amount (' + payment.Amount__c.setScale(2) + ').'
                 );
-            }
+            }  
         }
     }
+
+        
 }
