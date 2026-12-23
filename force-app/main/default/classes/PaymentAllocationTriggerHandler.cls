@@ -110,7 +110,7 @@ public without sharing class PaymentAllocationTriggerHandler {
         return paymentIds;
     }
 
-    private static void reCalculateAllocatedAmount(Set<Id> paymentIds) {
+    public static void reCalculateAllocatedAmount(Set<Id> paymentIds) {
         if(paymentIds == null || paymentIds.isEmpty()) return;
       
         List<AggregateResult> allocationAggregate = [SELECT  Sum(Amount_Allocated__c) sumVal, Payment__c paymentIdVal from Payment_Allocation__c WHERE Payment__c IN :paymentIds WITH SYSTEM_MODE group by Payment__c];
