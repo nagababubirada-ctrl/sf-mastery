@@ -2,6 +2,11 @@
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <description>Finance admins: create and edit invoices, payments and allocations. Total Paid stays read-only (Apex sets it).</description>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.SAP_Customer_Number__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Invoice__c.Balance_Due__c</field>
         <readable>true</readable>
@@ -44,6 +49,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Payment__c.Method__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Payment__c.SAP_Payment_Number__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
