@@ -1,0 +1,3 @@
+Flow:Payment_Set_Duplicate_Key
+MatchingRules:Payment__c
+DuplicateRule:Payment__c.Possible_Duplicate_Payment

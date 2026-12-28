@@ -22,6 +22,10 @@
                 <behavior>Edit</behavior>
                 <field>SAP_Payment_Number__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>Duplicate_Key__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>
