@@ -102,7 +102,10 @@ case "$CMD" in
       line="${line%$'\r'}"
       [ -n "$line" ] && PARTS+=(--metadata "$line")
     done <"$LIST"
-    "$SF" project retrieve start "${PARTS[@]}" --target-org "$ORG" >"$LOG" 2>&1 || { cat "$LOG"; stop "Could not bring the changes from the org."; }
+    "$SF" project retrieve start "${PARTS[@]}" --target-org "$ORG" >"$LOG" 2>&1
+    # The older CLI can return an error code after a good retrieve, so we read the status it prints.
+    grep -q 'Status: Succeeded' "$LOG" || { cat "$LOG"; stop "Could not bring the changes from the org."; }
+    grep -E '│ (Created|Changed|Unchanged) ' "$LOG" | awk -F'│' '{print "  " $3 $4}'
     echo "Done."
     save "Challenge $2: my org changes"
     check "$2" ;;
