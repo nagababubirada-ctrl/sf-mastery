@@ -19,9 +19,9 @@
     <formulas>
         <name>NewKey</name>
         <dataType>String</dataType>
-        <expression>IF( ISBLANK( {!$Record.Customer__r.Phone} ),
+        <expression>IF( ISBLANK( {!$Record.Customer__c} ),
     &quot;&quot;,
-    {!$Record.Customer__r.Phone} &amp; &quot;-&quot; &amp; TEXT({!$Record.Amount__c} ) &amp; &quot;-&quot; &amp;  TEXT({!$Record.Payment_Date__c})
+    {!$Record.Customer__c} &amp; &quot;-&quot; &amp; TEXT({!$Record.Amount__c} ) &amp; &quot;-&quot; &amp;  TEXT({!$Record.Payment_Date__c})
 )</expression>
     </formulas>
     <interviewLabel>Payment Set Duplicate Key {!$Flow.CurrentDateTime}</interviewLabel>
