@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSetGroup xmlns="http://soap.sforce.com/2006/04/metadata">
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Collections Team</label>
+    <mutingPermissionSets>Collections_Team_Muted</mutingPermissionSets>
+    <permissionSets>Collections_Agent</permissionSets>
+    <permissionSets>Customer_Viewer</permissionSets>
+    <status>Updated</status>
+</PermissionSetGroup>
