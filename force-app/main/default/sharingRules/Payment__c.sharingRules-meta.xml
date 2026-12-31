@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SharingRules xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sharingCriteriaRules>
+        <fullName>Hyderabad_Team_Payments</fullName>
+        <accessLevel>Read</accessLevel>
+        <label>Hyderabad Team Payments</label>
+        <sharedTo>
+            <group>Hyderabad_Payment_Readers</group>
+        </sharedTo>
+        <criteriaItems>
+            <field>Team__c</field>
+            <operation>equals</operation>
+            <value>Hyderabad</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+</SharingRules>
