@@ -1,0 +1,2 @@
+Group:Hyderabad_Payment_Readers
+SharingRules:Payment__c
